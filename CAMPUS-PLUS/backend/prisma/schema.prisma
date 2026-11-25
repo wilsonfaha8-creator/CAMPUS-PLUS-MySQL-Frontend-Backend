@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  MEMBER
+  MODERATOR
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum ListingStatus {
+  DRAFT
+  ACTIVE
+  SOLD
+  ARCHIVED
+  REJECTED
+}
+
+enum ItemCondition {
+  NEW
+  LIKE_NEW
+  GOOD
+  FAIR
+  REFURBISHED
+}
+
+enum OpportunityType {
+  INTERNSHIP
+  JOB
+  PROJECT
+  COLLABORATION
+}
+
+enum OpportunityStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+model User {
+  id             String        @id @default(uuid()) @db.Char(36)
+  fullName       String        @map("full_name")
+  email          String?       @unique
+  phone          String?       @unique
+  passwordHash   String        @map("password_hash")
+  avatarUrl      String?       @map("avatar_url")
+  studyProgram   String?       @map("study_program")
+  studyLevel     String?       @map("study_level")
+  bio            String?
+  isStudentVerified Boolean    @default(false) @map("is_student_verified")
+  role           UserRole      @default(MEMBER)
+  products       Product[]
+  services       Service[]
+  opportunities  Opportunity[]
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  @@map("users")
+}
+
+model Category {
+  id        String    @id @default(uuid()) @db.Char(36)
+  name      String
+  module    String
+  isActive  Boolean   @default(true) @map("is_active")
+  products  Product[]
+  services  Service[]
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  @@unique([name, module])
+  @@map("categories")
+}
+
+model Product {
+  id          String         @id @default(uuid()) @db.Char(36)
+  ownerId     String         @map("owner_id") @db.Char(36)
+  categoryId  String?        @map("category_id") @db.Char(36)
+  title       String
+  description String         @default("")
+  priceXaf    Decimal        @map("price_xaf") @db.Decimal(12, 2)
+  condition   ItemCondition  @default(GOOD)
+  location    String?
+  status      ListingStatus  @default(DRAFT)
+  owner       User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category    Category?      @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  imageUrl    String?  @map("image_url") @db.LongText
+  createdAt   DateTime       @default(now()) @map("created_at")
+  updatedAt   DateTime       @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("products")
+}
+
+model Service {
+  id           String        @id @default(uuid()) @db.Char(36)
+  ownerId      String        @map("owner_id") @db.Char(36)
+  categoryId   String?       @map("category_id") @db.Char(36)
+  title        String
+  description  String        @default("")
+  priceFromXaf Decimal?      @map("price_from_xaf") @db.Decimal(12, 2)
+  location     String?
+  isAvailable  Boolean       @default(true) @map("is_available")
+  status       ListingStatus @default(DRAFT)
+  owner        User          @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category     Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  imageUrl    String?  @map("image_url") @db.LongText
+  createdAt    DateTime      @default(now()) @map("created_at")
+  updatedAt    DateTime      @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("services")
+}
+
+model Opportunity {
+  id             String            @id @default(uuid()) @db.Char(36)
+  publisherId    String            @map("publisher_id") @db.Char(36)
+  title          String
+  organization   String?
+  description    String
+  type           OpportunityType
+  location       String?
+  applicationUrl String?           @map("application_url")
+  deadline       DateTime?
+  status         OpportunityStatus @default(DRAFT)
+  publisher      User              @relation(fields: [publisherId], references: [id], onDelete: Cascade)
+  imageUrl    String?  @map("image_url") @db.LongText
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@index([status, createdAt])
+  @@map("opportunities")
+}
