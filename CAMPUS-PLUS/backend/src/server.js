@@ -57,7 +57,9 @@ app.use((error, _req, res, _next) => {
 });
 
 const port = Number(process.env.PORT || 3000);
-const server = app.listen(port, () => console.log(`CAMPUS+ API démarrée sur http://localhost:${port}`));
+const server = app.listen(port, '0.0.0.0', () => {
+  console.log(`CAMPUS+ API démarrée sur http://0.0.0.0:${port}`);
+});
 
 async function shutdown() {
   server.close();
@@ -66,3 +68,6 @@ async function shutdown() {
 }
 process.on("SIGINT", shutdown);
 process.on("SIGTERM", shutdown);
+app.get('/', (req, res) => {
+  res.status(200).send('CAMPUS+ API operationnelle');
+});
