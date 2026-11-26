@@ -17,6 +17,7 @@ if (missing.length) {
   process.exit(1);
 }
 
+
 const app = express();
 app.use(helmet());
 const defaultAllowedOrigins = "http://localhost:5173,http://127.0.0.1:5173";
@@ -36,6 +37,13 @@ app.use(cors({
 }));
 app.use(express.json({ limit: "8mb" }));
 app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }));
+app.get("/", (req, res) => {
+  res.json({ status: "ok", app: "CAMPUS+ API" });
+});
+
+app.get("/healthz", (req, res) => {
+  res.status(200).send("ok");
+});
 
 app.get("/api/health", (_req, res) => res.json({ status: "ok", service: "CAMPUS+ API" }));
 app.use("/api/auth", authRoutes);
