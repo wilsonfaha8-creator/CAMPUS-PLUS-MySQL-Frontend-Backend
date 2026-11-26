@@ -12,9 +12,8 @@ import Auth from "./pages/Auth.jsx";
 import Admin from "./pages/Admin.jsx";
 import NotFound from "./pages/NotFound.jsx";
 import Profile from "./pages/dashboard/Profile.jsx";
-
-// Nouvel espace personnel
 import Dashboard from "./pages/dashboard/Dashboard.jsx";
+
 export default function App() {
   return (
     <Layout>
@@ -27,7 +26,6 @@ export default function App() {
         <Route path="/connexion" element={<Auth />} />
         <Route path="/inscription" element={<Auth mode="signup" />} />
 
-        {/* Espace personnel étudiant */}
         <Route
           path="/dashboard"
           element={
@@ -36,6 +34,7 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
         <Route
           path="/dashboard/profile"
           element={
@@ -44,14 +43,18 @@ export default function App() {
             </ProtectedRoute>
           }
         />
-        <Route path="/dashboard/Profile" element={<Navigate to="/dashboard/profile" replace />} />
-        <Route path="/dashbord/Profile" element={<Navigate to="/dashboard/profile" replace />} />
-        {/* Espace administrateur existant */}
-        <Route path="/admin" element={<Admin />} />
 
-        <Route path="/admin" element={<NotFound />} />
+        <Route
+          path="/admin"
+          element={
+            <ProtectedRoute allowedRoles={["ADMIN", "SUPER_ADMIN"]}>
+              <Admin />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="*" element={<NotFound />} />
       </Routes>
     </Layout>
   );
 }
-
