@@ -708,3 +708,9 @@
     text-align: center;
   }
 }
+
+
+.profile-visibility-options { display: flex; flex-wrap: wrap; gap: 16px; padding: 12px 0; }
+.profile-visibility-options label { display: inline-flex; align-items: center; gap: 7px; color: #536078; font-size: 12px; font-weight: 650; }
+.profile-visibility-options input { accent-color: #2457d6; }
+.profile-visibility-field { grid-column: 1 / -1; }

@@ -9,6 +9,8 @@ import {
   ShoppingBag,
   Sparkles,
   X,
+  MessageCircle,
+  Music2,
 } from "lucide-react";
 import { createListing, getListings } from "../services/listings.js";
 import "./campusPage.css";
@@ -35,7 +37,8 @@ const configs = {
     title: "La prochaine étape commence ici.",
     description: "Explore les stages, emplois, projets et collaborations.",
     button: "Publier une opportunité",
-    fields: ["title", "organization", "category", "location", "deadline", "description"],
+    fields: ["title", "organization", "category", "location", "deadline", "companyWhatsappNumber", "companyTiktokUsername", "description"],
+    optionalFields: ["companyWhatsappNumber", "companyTiktokUsername"],
     categories: ["Stage", "Emploi", "Projet", "Collaboration"],
   },
 };
@@ -48,7 +51,23 @@ const labels = {
   price: "Prix ou tarif",
   deadline: "Date limite",
   description: "Description",
+  companyWhatsappNumber: "WhatsApp officiel de l’entreprise (facultatif)",
+  companyTiktokUsername: "TikTok de l’entreprise (facultatif, sans @)",
 };
+
+function ContactLinks({ contact, label }) {
+  const hasLinks = contact?.whatsappUrl || contact?.tiktokUrl;
+  if (!hasLinks) return null;
+  return (
+    <div className="campus-contact-group">
+      <span className="campus-contact-label">{label}</span>
+      <div className="campus-contact-actions">
+        {contact.whatsappUrl && <a className="campus-contact-button whatsapp" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> WhatsApp</a>}
+        {contact.tiktokUrl && <a className="campus-contact-button tiktok" href={contact.tiktokUrl} target="_blank" rel="noopener noreferrer"><Music2 size={15} /> TikTok</a>}
+      </div>
+    </div>
+  );
+}
 
 export default function CampusPage({ type }) {
   const config = configs[type];
@@ -99,6 +118,7 @@ export default function CampusPage({ type }) {
   }, [selectedListing]);
 
   if (!config) return null;
+  const optionalFields = config.optionalFields || [];
 
   function updateField(key, value) {
     setForm((previous) => ({ ...previous, [key]: value }));
@@ -134,7 +154,7 @@ export default function CampusPage({ type }) {
     setSubmitError("");
     setNeedsLogin(false);
 
-    const required = config.fields.filter((field) => field !== "description");
+    const required = config.fields.filter((field) => field !== "description" && !optionalFields.includes(field));
     const missing = required.some((field) => !form[field]?.trim());
 
     if (missing) {
@@ -250,13 +270,13 @@ export default function CampusPage({ type }) {
                   />
                 ) : (
                   <input
-                    type={field === "deadline" ? "date" : field === "price" ? "number" : "text"}
+                    type={field === "deadline" ? "date" : field === "price" ? "number" : field.toLowerCase().includes("whatsapp") ? "tel" : "text"}
                     min={field === "price" ? "1" : undefined}
                     step={field === "price" ? "1" : undefined}
                     value={form[field] || ""}
                     onChange={(e) => updateField(field, e.target.value)}
-                    placeholder={`Saisir ${labels[field].toLowerCase()}`}
-                    required
+                    placeholder={field.toLowerCase().includes("whatsapp") ? "+237 6XX XXX XXX" : field.toLowerCase().includes("tiktok") ? "Nom du compte sans @" : `Saisir ${labels[field].toLowerCase()}`}
+                    required={!optionalFields.includes(field)}
                   />
                 )}
               </label>
@@ -369,6 +389,15 @@ export default function CampusPage({ type }) {
                       ? new Date(`${item.deadline}T00:00:00`).toLocaleDateString("fr-FR")
                       : "Non précisée"}
                   </p>
+                )}
+
+                {type === "opportunities" ? (
+                  <div className="campus-opportunity-contacts">
+                    <ContactLinks contact={item.publisherContact} label={`Contacter le publieur${item.publisherName ? ` · ${item.publisherName}` : ""}`} />
+                    <ContactLinks contact={item.companyContact} label={`Contacter l’entreprise · ${item.organization || "Organisation"}`} />
+                  </div>
+                ) : (
+                  <ContactLinks contact={item.contact} label={type === "market" ? `Contacter le vendeur${item.sellerName ? ` · ${item.sellerName}` : ""}` : `Contacter le prestataire${item.name ? ` · ${item.name}` : ""}`} />
                 )}
 
                 <button

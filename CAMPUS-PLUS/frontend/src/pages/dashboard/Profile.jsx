@@ -47,6 +47,10 @@ export default function Profile() {
     fullName: "",
     email: "",
     phone: "",
+    whatsappNumber: "",
+    tiktokUsername: "",
+    showWhatsapp: true,
+    showTiktok: true,
     filiere: ""
   });
 
@@ -62,6 +66,10 @@ export default function Profile() {
           fullName: data?.fullName || "",
           email: data?.email || "",
           phone: data?.phone || "",
+          whatsappNumber: data?.whatsappNumber || "",
+          tiktokUsername: data?.tiktokUsername || "",
+          showWhatsapp: data?.showWhatsapp ?? true,
+          showTiktok: data?.showTiktok ?? true,
           filiere: data?.filiere || ""
         });
       })
@@ -140,6 +148,10 @@ export default function Profile() {
         fullName: updatedUser.fullName || "",
         email: updatedUser.email || "",
         phone: updatedUser.phone || "",
+        whatsappNumber: updatedUser.whatsappNumber || "",
+        tiktokUsername: updatedUser.tiktokUsername || "",
+        showWhatsapp: updatedUser.showWhatsapp ?? true,
+        showTiktok: updatedUser.showTiktok ?? true,
         filiere: updatedUser.filiere || ""
       });
       setEditing(false);
@@ -309,6 +321,10 @@ export default function Profile() {
                       fullName: user.fullName || "",
                       email: user.email || "",
                       phone: user.phone || "",
+                      whatsappNumber: user.whatsappNumber || "",
+                      tiktokUsername: user.tiktokUsername || "",
+                      showWhatsapp: user.showWhatsapp ?? true,
+                      showTiktok: user.showTiktok ?? true,
                       filiere: user.filiere || ""
                     });
                     setEditing(false);
@@ -362,6 +378,29 @@ export default function Profile() {
                   />
                 </div>
               </label>
+
+              <label className="profile-field">
+                <span>Numéro WhatsApp (obligatoire)</span>
+                <div className="profile-input-wrap">
+                  <Phone size={17} />
+                  <input name="whatsappNumber" type="tel" value={form.whatsappNumber} onChange={handleFieldChange} readOnly={!editing} placeholder="+237 6XX XXX XXX" />
+                </div>
+              </label>
+
+              <label className="profile-field">
+                <span>Nom d’utilisateur TikTok (facultatif)</span>
+                <div className="profile-input-wrap">
+                  <input name="tiktokUsername" value={form.tiktokUsername} onChange={handleFieldChange} readOnly={!editing} placeholder="Sans @" />
+                </div>
+              </label>
+
+              <div className="profile-field profile-visibility-field">
+                <span>Afficher mes contacts sur mes publications</span>
+                <div className="profile-visibility-options">
+                  <label><input type="checkbox" name="showWhatsapp" checked={Boolean(form.showWhatsapp)} disabled={!editing} onChange={(event) => setForm((current) => ({ ...current, showWhatsapp: event.target.checked }))} /> WhatsApp</label>
+                  <label><input type="checkbox" name="showTiktok" checked={Boolean(form.showTiktok)} disabled={!editing} onChange={(event) => setForm((current) => ({ ...current, showTiktok: event.target.checked }))} /> TikTok</label>
+                </div>
+              </div>
 
               <label className="profile-field">
                 <span>Filière / Formation</span>

@@ -72,3 +72,5 @@
     background-position: center;
   }
 }
+
+.auth-field-note{display:inline;font-size:10px;font-weight:500;color:#8794a8;margin-left:4px}
