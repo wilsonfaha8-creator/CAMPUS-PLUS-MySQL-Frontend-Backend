@@ -1,8 +1,11 @@
 export function normalizeWhatsAppNumber(value) {
   if (!value) return null;
   const raw = String(value).trim();
-  let raw = String(value).trim().replace(/[\s.\-()]/g, "");
-if (/^[62]\d{8}$/.test(raw)) raw = "+237" + raw; // numéro camerounais sans indicatif
+  if (!raw.startsWith("+") && !raw.startsWith("00")) return null;
+  let digits = raw.replace(/[^\d]/g, "");
+  if (digits.startsWith("00")) digits = digits.slice(2);
+  return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
+}
 
 export function normalizeTikTokUsername(value) {
   if (!value) return null;

@@ -107,7 +107,7 @@ app.get("/", (_req, res) => {
   res.status(200).json({
     status: "ok",
     app: "CAMPUS+ API",
-    message: "Backend a jour"
+    message: "Backend opérationnel"
   });
 });
 
