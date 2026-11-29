@@ -2,7 +2,7 @@ import { z } from "zod";
 import { prisma } from "../config/prisma.js";
 import { deleteCloudinaryImages, parseStoredImages } from "../upload.js";
 import { buildPublicContact, normalizeWhatsAppNumber, normalizeTikTokUsername } from "../contacts.js";
-
+import { getPageArgs } from "../pagination.js";
 const listingSchema = z.object({
   title: z.string().trim().min(2).max(160),
   description: z.string().trim().max(5000).optional().default(""),
@@ -70,12 +70,13 @@ async function findOrCreateCategory(name, module) {
   });
 }
 
-export async function listProducts(_req, res, next) {
+export async function listProducts(req, res, next) {
   try {
     const products = await prisma.product.findMany({
       where: { status: "ACTIVE" },
       include: { category: { select: { name: true } }, owner: { select: { fullName: true, whatsappNumber: true, tiktokUsername: true, showWhatsapp: true, showTiktok: true } } },
       orderBy: { createdAt: "desc" },
+      ...getPageArgs(req.query),
     });
     return res.json({
       items: products.map((product) => ({
@@ -128,7 +129,7 @@ export async function createProduct(req, res, next) {
   }
 }
 
-export async function listServices(_req, res, next) {
+export async function listServices(req, res, next) {
   try {
     const services = await prisma.service.findMany({
       where: { status: "ACTIVE", isAvailable: true },
@@ -137,6 +138,7 @@ export async function listServices(_req, res, next) {
         owner: { select: { fullName: true, whatsappNumber: true, tiktokUsername: true, showWhatsapp: true, showTiktok: true } },
       },
       orderBy: { createdAt: "desc" },
+      ...getPageArgs(req.query),
     });
     return res.json({
       items: services.map((service) => ({
@@ -189,12 +191,13 @@ export async function createService(req, res, next) {
   }
 }
 
-export async function listOpportunities(_req, res, next) {
+export async function listOpportunities(req, res, next) {
   try {
     const opportunities = await prisma.opportunity.findMany({
       where: { status: "PUBLISHED" },
       include: { publisher: { select: { fullName: true, whatsappNumber: true, tiktokUsername: true, showWhatsapp: true, showTiktok: true } } },
       orderBy: { createdAt: "desc" },
+      ...getPageArgs(req.query),
     });
     return res.json({
       items: opportunities.map((opportunity) => ({
