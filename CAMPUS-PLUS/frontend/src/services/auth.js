@@ -5,18 +5,18 @@ function saveSession(data) {
   return data;
 }
 
-export async function signUpWithEmail({ email, password, fullName, phone, whatsappNumber, tiktokUsername }) {
+export async function signUpWithEmail({ email, password, fullName, phone, whatsappNumber, facebookUsername }) {
   const data = await apiRequest("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ email, password, fullName, phone: phone || undefined, whatsappNumber, tiktokUsername: tiktokUsername || undefined })
+    body: JSON.stringify({ email, password, fullName, phone: phone || undefined, whatsappNumber, facebookUsername: facebookUsername || undefined })
   });
   return saveSession(data);
 }
 
-export async function signUpWithPhone({ phone, password, fullName, whatsappNumber, tiktokUsername }) {
+export async function signUpWithPhone({ phone, password, fullName, whatsappNumber, facebookUsername }) {
   const data = await apiRequest("/auth/register", {
     method: "POST",
-    body: JSON.stringify({ phone, password, fullName, whatsappNumber, tiktokUsername: tiktokUsername || undefined })
+    body: JSON.stringify({ phone, password, fullName, whatsappNumber, facebookUsername: facebookUsername || undefined })
   });
   return saveSession(data);
 }

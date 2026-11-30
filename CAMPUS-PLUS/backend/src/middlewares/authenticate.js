@@ -26,9 +26,9 @@ export async function authenticate(req, res, next) {
         email: true,
         phone: true,
         whatsappNumber: true,
-        tiktokUsername: true,
+        facebookUsername: true,
         showWhatsapp: true,
-        showTiktok: true,
+        showFacebook: true,
         avatarUrl: true,
         studyProgram: true,
         role: true

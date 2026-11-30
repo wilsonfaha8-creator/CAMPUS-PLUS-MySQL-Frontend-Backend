@@ -10,7 +10,7 @@ import {
   Sparkles,
   X,
   MessageCircle,
-  Music2,
+  Facebook,
 } from "lucide-react";
 import { createListing, getListings } from "../services/listings.js";
 import "./campusPage.css";
@@ -37,8 +37,8 @@ const configs = {
     title: "La prochaine étape commence ici.",
     description: "Explore les stages, emplois, projets et collaborations.",
     button: "Publier une opportunité",
-    fields: ["title", "organization", "category", "location", "deadline", "companyWhatsappNumber", "companyTiktokUsername", "description"],
-    optionalFields: ["companyWhatsappNumber", "companyTiktokUsername"],
+    fields: ["title", "organization", "category", "location", "deadline", "companyWhatsappNumber", "companyFacebookUsername", "description"],
+    optionalFields: ["companyWhatsappNumber", "companyFacebookUsername"],
     categories: ["Stage", "Emploi", "Projet", "Collaboration"],
   },
 };
@@ -52,18 +52,18 @@ const labels = {
   deadline: "Date limite",
   description: "Description",
   companyWhatsappNumber: "WhatsApp officiel de l’entreprise (facultatif)",
-  companyTiktokUsername: "TikTok de l’entreprise (facultatif, sans @)",
+  companyFacebookUsername: "Facebook de l’entreprise (facultatif, sans @)",
 };
 
 function ContactLinks({ contact, label }) {
-  const hasLinks = contact?.whatsappUrl || contact?.tiktokUrl;
+  const hasLinks = contact?.whatsappUrl || contact?.facebookUrl;
   if (!hasLinks) return null;
   return (
     <div className="campus-contact-group">
       <span className="campus-contact-label">{label}</span>
       <div className="campus-contact-actions">
         {contact.whatsappUrl && <a className="campus-contact-button whatsapp" href={contact.whatsappUrl} target="_blank" rel="noopener noreferrer"><MessageCircle size={15} /> WhatsApp</a>}
-        {contact.tiktokUrl && <a className="campus-contact-button tiktok" href={contact.tiktokUrl} target="_blank" rel="noopener noreferrer"><Music2 size={15} /> TikTok</a>}
+        {contact.facebookUrl && <a className="campus-contact-button facebook" href={contact.facebookUrl} target="_blank" rel="noopener noreferrer"><Facebook size={15} /> Facebook</a>}
       </div>
     </div>
   );
@@ -275,7 +275,7 @@ export default function CampusPage({ type }) {
                     step={field === "price" ? "1" : undefined}
                     value={form[field] || ""}
                     onChange={(e) => updateField(field, e.target.value)}
-                    placeholder={field.toLowerCase().includes("whatsapp") ? "+237 6XX XXX XXX" : field.toLowerCase().includes("tiktok") ? "Nom du compte sans @" : `Saisir ${labels[field].toLowerCase()}`}
+                    placeholder={field.toLowerCase().includes("whatsapp") ? "+237 6XX XXX XXX" : field.toLowerCase().includes("facebook") ? "Nom du compte sans @" : `Saisir ${labels[field].toLowerCase()}`}
                     required={!optionalFields.includes(field)}
                   />
                 )}

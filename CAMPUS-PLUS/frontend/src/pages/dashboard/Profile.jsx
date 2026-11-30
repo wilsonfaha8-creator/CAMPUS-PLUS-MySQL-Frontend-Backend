@@ -48,9 +48,9 @@ export default function Profile() {
     email: "",
     phone: "",
     whatsappNumber: "",
-    tiktokUsername: "",
+    facebookUsername: "",
     showWhatsapp: true,
-    showTiktok: true,
+    showFacebook: true,
     filiere: ""
   });
 
@@ -67,9 +67,9 @@ export default function Profile() {
           email: data?.email || "",
           phone: data?.phone || "",
           whatsappNumber: data?.whatsappNumber || "",
-          tiktokUsername: data?.tiktokUsername || "",
+          facebookUsername: data?.facebookUsername || "",
           showWhatsapp: data?.showWhatsapp ?? true,
-          showTiktok: data?.showTiktok ?? true,
+          showFacebook: data?.showFacebook ?? true,
           filiere: data?.filiere || ""
         });
       })
@@ -149,9 +149,9 @@ export default function Profile() {
         email: updatedUser.email || "",
         phone: updatedUser.phone || "",
         whatsappNumber: updatedUser.whatsappNumber || "",
-        tiktokUsername: updatedUser.tiktokUsername || "",
+        facebookUsername: updatedUser.facebookUsername || "",
         showWhatsapp: updatedUser.showWhatsapp ?? true,
-        showTiktok: updatedUser.showTiktok ?? true,
+        showFacebook: updatedUser.showFacebook ?? true,
         filiere: updatedUser.filiere || ""
       });
       setEditing(false);
@@ -322,9 +322,9 @@ export default function Profile() {
                       email: user.email || "",
                       phone: user.phone || "",
                       whatsappNumber: user.whatsappNumber || "",
-                      tiktokUsername: user.tiktokUsername || "",
+                      facebookUsername: user.facebookUsername || "",
                       showWhatsapp: user.showWhatsapp ?? true,
-                      showTiktok: user.showTiktok ?? true,
+                      showFacebook: user.showFacebook ?? true,
                       filiere: user.filiere || ""
                     });
                     setEditing(false);
@@ -388,9 +388,9 @@ export default function Profile() {
               </label>
 
               <label className="profile-field">
-                <span>Nom d’utilisateur TikTok (facultatif)</span>
+                <span>Nom d’utilisateur Facebook (facultatif)</span>
                 <div className="profile-input-wrap">
-                  <input name="tiktokUsername" value={form.tiktokUsername} onChange={handleFieldChange} readOnly={!editing} placeholder="Sans @" />
+                  <input name="facebookUsername" value={form.facebookUsername} onChange={handleFieldChange} readOnly={!editing} placeholder="Sans @" />
                 </div>
               </label>
 
@@ -398,7 +398,7 @@ export default function Profile() {
                 <span>Afficher mes contacts sur mes publications</span>
                 <div className="profile-visibility-options">
                   <label><input type="checkbox" name="showWhatsapp" checked={Boolean(form.showWhatsapp)} disabled={!editing} onChange={(event) => setForm((current) => ({ ...current, showWhatsapp: event.target.checked }))} /> WhatsApp</label>
-                  <label><input type="checkbox" name="showTiktok" checked={Boolean(form.showTiktok)} disabled={!editing} onChange={(event) => setForm((current) => ({ ...current, showTiktok: event.target.checked }))} /> TikTok</label>
+                  <label><input type="checkbox" name="showFacebook" checked={Boolean(form.showFacebook)} disabled={!editing} onChange={(event) => setForm((current) => ({ ...current, showFacebook: event.target.checked }))} /> Facebook</label>
                 </div>
               </div>
 

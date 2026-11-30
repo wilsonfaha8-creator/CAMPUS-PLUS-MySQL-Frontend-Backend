@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 import { z } from "zod";
 import { prisma } from "../config/prisma.js";
-import { normalizeWhatsAppNumber, normalizeTikTokUsername } from "../contacts.js";
+import { normalizeWhatsAppNumber, normalizeFacebookUsername } from "../contacts.js";
 
 // Validation de l'inscription
 const registerSchema = z.object({
@@ -11,7 +11,7 @@ const registerSchema = z.object({
   email: z.string().trim().email().optional().or(z.literal("")),
   phone: z.string().trim().min(7).optional().or(z.literal("")),
   whatsappNumber: z.string().trim().min(8, "Le numéro WhatsApp international est obligatoire.").max(20),
-  tiktokUsername: z.string().trim().max(25).optional().or(z.literal("")),
+  facebookUsername: z.string().trim().max(25).optional().or(z.literal("")),
   password: z.string().min(8, "Le mot de passe doit contenir au moins 8 caractères.")
 }).refine(
   (data) => Boolean(data.email || data.phone),
@@ -19,9 +19,9 @@ const registerSchema = z.object({
 ).refine((data) => Boolean(normalizeWhatsAppNumber(data.whatsappNumber)), {
   message: "Entre un numéro WhatsApp valide avec son indicatif pays, par exemple +237 6XX XXX XXX.",
   path: ["whatsappNumber"]
-}).refine((data) => !data.tiktokUsername || Boolean(normalizeTikTokUsername(data.tiktokUsername)), {
-  message: "Nom d’utilisateur TikTok invalide.",
-  path: ["tiktokUsername"]
+}).refine((data) => !data.facebookUsername || Boolean(normalizeFacebookUsername(data.facebookUsername)), {
+  message: "Nom d’utilisateur Facebook invalide.",
+  path: ["facebookUsername"]
 });
 
 // Validation de la connexion
@@ -36,15 +36,15 @@ const updateProfileSchema = z.object({
   phone: z.union([z.string().trim().min(7, "Numéro de téléphone invalide."), z.literal("")]).nullable().optional(),
   filiere: z.string().trim().max(100).optional(),
   whatsappNumber: z.string().trim().min(8).max(20),
-  tiktokUsername: z.string().trim().max(25).optional().or(z.literal("")),
+  facebookUsername: z.string().trim().max(25).optional().or(z.literal("")),
   showWhatsapp: z.boolean().optional(),
-  showTiktok: z.boolean().optional()
+  showFacebook: z.boolean().optional()
 }).refine((data) => Boolean(normalizeWhatsAppNumber(data.whatsappNumber)), {
   message: "Entre un numéro WhatsApp valide avec son indicatif pays.",
   path: ["whatsappNumber"]
-}).refine((data) => !data.tiktokUsername || Boolean(normalizeTikTokUsername(data.tiktokUsername)), {
-  message: "Nom d’utilisateur TikTok invalide.",
-  path: ["tiktokUsername"]
+}).refine((data) => !data.facebookUsername || Boolean(normalizeFacebookUsername(data.facebookUsername)), {
+  message: "Nom d’utilisateur Facebook invalide.",
+  path: ["facebookUsername"]
 });
 
 // Création du JWT
@@ -64,9 +64,9 @@ function publicUser(user) {
     email: user.email,
     phone: user.phone,
     whatsappNumber: user.whatsappNumber || "",
-    tiktokUsername: user.tiktokUsername || "",
+    facebookUsername: user.facebookUsername || "",
     showWhatsapp: user.showWhatsapp ?? true,
-    showTiktok: user.showTiktok ?? true,
+    showFacebook: user.showFacebook ?? true,
     filiere: user.studyProgram || "",
     avatarUrl: user.avatarUrl || "",
     role: user.role
@@ -88,7 +88,7 @@ export async function register(req, res, next) {
     const email = parsed.data.email || null;
     const phone = parsed.data.phone || null;
     const whatsappNumber = normalizeWhatsAppNumber(parsed.data.whatsappNumber);
-    const tiktokUsername = normalizeTikTokUsername(parsed.data.tiktokUsername);
+    const facebookUsername = normalizeFacebookUsername(parsed.data.facebookUsername);
 
     const conditions = [];
 
@@ -113,7 +113,7 @@ export async function register(req, res, next) {
         email,
         phone,
         whatsappNumber,
-        tiktokUsername,
+        facebookUsername,
         passwordHash
       }
     });
@@ -184,7 +184,7 @@ export async function updateMe(req, res, next) {
       });
     }
 
-    const { fullName, email, phone, filiere, whatsappNumber, tiktokUsername, showWhatsapp, showTiktok } = parsed.data;
+    const { fullName, email, phone, filiere, whatsappNumber, facebookUsername, showWhatsapp, showFacebook } = parsed.data;
 
     const conflicts = [];
     if (email) conflicts.push({ email });
@@ -212,9 +212,9 @@ export async function updateMe(req, res, next) {
         phone: phone || null,
         studyProgram: filiere || null,
         whatsappNumber: normalizeWhatsAppNumber(whatsappNumber),
-        tiktokUsername: normalizeTikTokUsername(tiktokUsername),
+        facebookUsername: normalizeFacebookUsername(facebookUsername),
         ...(typeof showWhatsapp === "boolean" ? { showWhatsapp } : {}),
-        ...(typeof showTiktok === "boolean" ? { showTiktok } : {})
+        ...(typeof showFacebook === "boolean" ? { showFacebook } : {})
       }
     });
 

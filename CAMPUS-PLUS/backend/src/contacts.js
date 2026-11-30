@@ -7,18 +7,18 @@ export function normalizeWhatsAppNumber(value) {
   return /^[1-9]\d{7,14}$/.test(digits) ? `+${digits}` : null;
 }
 
-export function normalizeTikTokUsername(value) {
+export function normalizeFacebookUsername(value) {
   if (!value) return null;
   const username = String(value).trim().replace(/^@+/, "");
   return /^[A-Za-z0-9._]{2,24}$/.test(username) ? username : null;
 }
 
-export function buildPublicContact({ whatsappNumber, tiktokUsername, showWhatsapp = true, showTiktok = true } = {}) {
+export function buildPublicContact({ whatsappNumber, facebookUsername, showWhatsapp = true, showFacebook = true } = {}) {
   const normalizedPhone = showWhatsapp ? normalizeWhatsAppNumber(whatsappNumber) : null;
   const phone = normalizedPhone ? normalizedPhone.slice(1) : null;
-  const username = showTiktok ? normalizeTikTokUsername(tiktokUsername) : null;
+  const username = showFacebook ? normalizeFacebookUsername(facebookUsername) : null;
   return {
     whatsappUrl: phone ? `https://wa.me/${phone}` : null,
-    tiktokUrl: username ? `https://www.tiktok.com/@${username}` : null,
+    facebookUrl: username ? `https://www.facebook.com/${username}` : null,
   };
 }

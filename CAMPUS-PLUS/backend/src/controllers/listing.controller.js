@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { prisma } from "../config/prisma.js";
 import { deleteCloudinaryImages, parseStoredImages } from "../upload.js";
-import { buildPublicContact, normalizeWhatsAppNumber, normalizeTikTokUsername } from "../contacts.js";
+import { buildPublicContact, normalizeWhatsAppNumber, normalizeFacebookUsername } from "../contacts.js";
 import { getPageArgs } from "../pagination.js";
 const listingSchema = z.object({
   title: z.string().trim().min(2).max(160),
@@ -21,13 +21,13 @@ const serviceSchema = listingSchema.extend({
 const opportunitySchema = listingSchema.extend({
   organization: z.string().trim().min(1).max(160),
   companyWhatsappNumber: z.string().trim().max(20).optional().or(z.literal("")),
-  companyTiktokUsername: z.string().trim().max(25).optional().or(z.literal("")),
+  companyFacebookUsername: z.string().trim().max(25).optional().or(z.literal("")),
   deadline: z.string().date(),
   category: z.enum(["Stage", "Emploi", "Projet", "Collaboration"]),
 }).refine((data) => !data.companyWhatsappNumber || Boolean(normalizeWhatsAppNumber(data.companyWhatsappNumber)), {
   message: "Numéro WhatsApp de l’entreprise invalide.", path: ["companyWhatsappNumber"]
-}).refine((data) => !data.companyTiktokUsername || Boolean(normalizeTikTokUsername(data.companyTiktokUsername)), {
-  message: "Compte TikTok de l’entreprise invalide.", path: ["companyTiktokUsername"]
+}).refine((data) => !data.companyFacebookUsername || Boolean(normalizeFacebookUsername(data.companyFacebookUsername)), {
+  message: "Compte Facebook de l’entreprise invalide.", path: ["companyFacebookUsername"]
 });
 
 const opportunityType = {
@@ -74,7 +74,7 @@ export async function listProducts(req, res, next) {
   try {
     const products = await prisma.product.findMany({
       where: { status: "ACTIVE" },
-      include: { category: { select: { name: true } }, owner: { select: { fullName: true, whatsappNumber: true, tiktokUsername: true, showWhatsapp: true, showTiktok: true } } },
+      include: { category: { select: { name: true } }, owner: { select: { fullName: true, whatsappNumber: true, facebookUsername: true, showWhatsapp: true, showFacebook: true } } },
       orderBy: { createdAt: "desc" },
       ...getPageArgs(req.query),
     });
@@ -135,7 +135,7 @@ export async function listServices(req, res, next) {
       where: { status: "ACTIVE", isAvailable: true },
       include: {
         category: { select: { name: true } },
-        owner: { select: { fullName: true, whatsappNumber: true, tiktokUsername: true, showWhatsapp: true, showTiktok: true } },
+        owner: { select: { fullName: true, whatsappNumber: true, facebookUsername: true, showWhatsapp: true, showFacebook: true } },
       },
       orderBy: { createdAt: "desc" },
       ...getPageArgs(req.query),
@@ -195,7 +195,7 @@ export async function listOpportunities(req, res, next) {
   try {
     const opportunities = await prisma.opportunity.findMany({
       where: { status: "PUBLISHED" },
-      include: { publisher: { select: { fullName: true, whatsappNumber: true, tiktokUsername: true, showWhatsapp: true, showTiktok: true } } },
+      include: { publisher: { select: { fullName: true, whatsappNumber: true, facebookUsername: true, showWhatsapp: true, showFacebook: true } } },
       orderBy: { createdAt: "desc" },
       ...getPageArgs(req.query),
     });
@@ -209,7 +209,7 @@ export async function listOpportunities(req, res, next) {
         organization: opportunity.organization ?? "",
         publisherName: opportunity.publisher.fullName,
         publisherContact: buildPublicContact(opportunity.publisher),
-        companyContact: buildPublicContact({ whatsappNumber: opportunity.companyWhatsappNumber, tiktokUsername: opportunity.companyTiktokUsername }),
+        companyContact: buildPublicContact({ whatsappNumber: opportunity.companyWhatsappNumber, facebookUsername: opportunity.companyFacebookUsername }),
         deadline: opportunity.deadline?.toISOString().slice(0, 10) ?? "",
         image: parseImageUrls(opportunity.imageUrl)[0] ?? "",
       })),
@@ -230,7 +230,7 @@ export async function createOpportunity(req, res, next) {
         title: data.title,
         organization: data.organization,
         companyWhatsappNumber: normalizeWhatsAppNumber(data.companyWhatsappNumber),
-        companyTiktokUsername: normalizeTikTokUsername(data.companyTiktokUsername),
+        companyFacebookUsername: normalizeFacebookUsername(data.companyFacebookUsername),
         description: data.description,
         type: opportunityType[data.category],
         location: data.location,
@@ -245,7 +245,7 @@ export async function createOpportunity(req, res, next) {
         id: opportunity.id,
         publisherName: req.user.fullName,
         publisherContact: buildPublicContact(req.user),
-        companyContact: buildPublicContact({ whatsappNumber: data.companyWhatsappNumber, tiktokUsername: data.companyTiktokUsername }),
+        companyContact: buildPublicContact({ whatsappNumber: data.companyWhatsappNumber, facebookUsername: data.companyFacebookUsername }),
         images: images.map((image) => image.url),
         image: images[0]?.url ?? "",
       },
