@@ -37,6 +37,10 @@ app.disable("x-powered-by");
 app.set("trust proxy", 1);
 
 app.use(helmet());
+app.use((req, _res, next) => {
+  console.log("Requête :", req.method, req.url);
+  next();
+});
 
 // ==========================================
 // 3. CONFIGURATION CORS
